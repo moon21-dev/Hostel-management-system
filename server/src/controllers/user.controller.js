@@ -37,7 +37,7 @@ const registerUser = asyncHandler(async (req, res) => {
     const payload = { username, email, password: hashed, full_name, role: normalizedRole }
     if (normalizedRole === 'STUDENT') payload.graduation_year = graduation_year
     console.log(payload);
-    
+
     const user = await createUser(payload)
     return res.status(201).json(new ApiResponse(201, { user }, 'User registered successfully'))
 })

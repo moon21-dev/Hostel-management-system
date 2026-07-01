@@ -56,7 +56,7 @@ const getStats = asyncHandler(async (req, res) => {
   let allocated_beds = allocRows[0]?.allocated_beds || 0;
   if (allocated_beds === 0) {
     const [allocRows2] = await conn.execute(
-      `SELECT COUNT(*) AS allocated_beds FROM allocation`
+      `SELECT COUNT(*) AS allocated_beds FROM allocations`
     );
     allocated_beds = allocRows2[0]?.allocated_beds || 0;
   }
@@ -115,40 +115,40 @@ const getHostelStats = asyncHandler(async (req, res) => {
 
   const [bedsRows] = await conn.execute(
     "SELECT COALESCE(SUM(capacity),0) AS total_beds FROM `" +
-      roomTable +
-      "` WHERE hostel_id = ?",
+    roomTable +
+    "` WHERE hostel_id = ?",
     [hostel_id]
   );
   const total_beds = bedsRows[0]?.total_beds || 0;
 
   const [allocRows] = await conn.execute(
     "SELECT COUNT(*) AS allocated_beds FROM `" +
-      allocationsTable +
-      "` a JOIN `" +
-      roomTable +
-      "` r ON a.room_id = r.id WHERE r.hostel_id = ?",
+    allocationsTable +
+    "` a JOIN `" +
+    roomTable +
+    "` r ON a.room_id = r.id WHERE r.hostel_id = ?",
     [hostel_id]
   );
   const allocated_beds = allocRows[0]?.allocated_beds || 0;
 
   const [studentsRows] = await conn.execute(
     "SELECT COUNT(DISTINCT a.student_id) AS total_students FROM `" +
-      allocationsTable +
-      "` a JOIN `" +
-      roomTable +
-      "` r ON a.room_id = r.id WHERE r.hostel_id = ?",
+    allocationsTable +
+    "` a JOIN `" +
+    roomTable +
+    "` r ON a.room_id = r.id WHERE r.hostel_id = ?",
     [hostel_id]
   );
   const total_students = studentsRows[0]?.total_students || 0;
 
   const [complRows] = await conn.execute(
     "SELECT COUNT(*) AS open_complaints FROM `" +
-      complaintsTable +
-      "` c JOIN `" +
-      allocationsTable +
-      "` a ON c.student_id = a.student_id JOIN `" +
-      roomTable +
-      "` r ON a.room_id = r.id WHERE r.hostel_id = ? AND c.status != 'RESOLVED'",
+    complaintsTable +
+    "` c JOIN `" +
+    allocationsTable +
+    "` a ON c.student_id = a.student_id JOIN `" +
+    roomTable +
+    "` r ON a.room_id = r.id WHERE r.hostel_id = ? AND c.status != 'RESOLVED'",
     [hostel_id]
   );
   const open_complaints = complRows[0]?.open_complaints || 0;

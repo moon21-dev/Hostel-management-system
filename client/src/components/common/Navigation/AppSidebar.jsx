@@ -1,36 +1,36 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
+
+import React, { useEffect, useState } from "react";
 import { Calendar, Home, Inbox, Search, Settings } from "lucide-react";
 import { LogOut, User as UserIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/common/Navigation/sidebar";
+
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
-// Menu items.
+// Menu items
 const menuItems = {
   student: [
-    { title: "Overview", url: "/student/dashboard/overview", icon: Home },
+    {
+      title: "Overview",
+      url: "/student/dashboard/overview",
+      icon: Home,
+    },
     {
       title: "Hostel Application",
       url: "/student/dashboard/apply",
       icon: Search,
     },
-    // {
-    //   title: "Application Status",
-    //   url: "/student/dashboard/applications",
-    //   icon: Inbox,
-    // },
     {
       title: "Complaints",
       url: "/student/dashboard/complaints",
@@ -57,12 +57,6 @@ const menuItems = {
       url: "/admin/dashboard/rooms",
       icon: Calendar,
     },
-    // {
-    //   title: "Students",
-    //   value: "students",
-    //   url: "/admin/dashboard/students",
-    //   icon: Search,
-    // },
     {
       title: "Applications",
       value: "applications",
@@ -82,16 +76,27 @@ export function AppSidebar({ type = "student", user }) {
   const pathName = usePathname();
   const router = useRouter();
 
-  // Get user full name from prop or localStorage (fallback)
-  let fullName = user?.full_name;
-  if (!fullName && typeof window !== "undefined") {
+  const [fullName, setFullName] = useState("");
+
+  useEffect(() => {
+    // First priority: prop user
+    if (user?.full_name) {
+      setFullName(user.full_name);
+      return;
+    }
+
+    // Fallback: localStorage
     try {
-      const stored = localStorage.getItem("user");
-      if (stored) {
-        fullName = JSON.parse(stored).full_name;
+      const storedUser = localStorage.getItem("user");
+
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        setFullName(parsedUser.full_name || "User");
       }
-    } catch {}
-  }
+    } catch (error) {
+      console.error("Failed to load user:", error);
+    }
+  }, [user]);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -102,21 +107,22 @@ export function AppSidebar({ type = "student", user }) {
     <Sidebar>
       {/* Sidebar Header */}
       <div className="px-4 py-5 border-b flex items-center gap-2 bg-muted/50">
-        {/* You can replace this with a logo image if desired */}
         <span className="text-xl font-extrabold tracking-tight text-primary">
           HostelSA
         </span>
       </div>
+
+      {/* Sidebar Content */}
       <SidebarContent>
         <SidebarGroupContent>
           <SidebarMenu>
             {menuItems[type].map((item) => {
               const isActive = pathName === item.url;
+
               return (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
-                    // className="hover:bg-accent hover:text-accent-foreground"
                     isActive={isActive}
                   >
                     <Link
@@ -126,8 +132,8 @@ export function AppSidebar({ type = "student", user }) {
                         item.value
                       )}
                     >
-                      <item.icon />
-                      <span className="cursor-default">{item.title}</span>
+                      <item.icon className="h-5 w-5" />
+                      <span>{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -136,12 +142,18 @@ export function AppSidebar({ type = "student", user }) {
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarContent>
+
       {/* Sidebar Footer */}
       <div className="mt-auto px-4 py-8 border-t flex items-center gap-3 bg-muted/50">
         <UserIcon className="h-5 w-5 text-muted-foreground" />
-        <span className="flex-1 truncate font-medium text-sm" title={fullName}>
+
+        <span
+          className="flex-1 truncate font-medium text-sm"
+          title={fullName || "User"}
+        >
           {fullName || "User"}
         </span>
+
         <button
           onClick={handleLogout}
           className="flex items-center gap-1 text-destructive hover:underline text-sm font-medium"

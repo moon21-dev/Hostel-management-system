@@ -12,11 +12,21 @@ import adminRoutes from "./routes/admin.routes.js";
 const app = express();
 
 // CORS configuration - Allow multiple origins
+// app.use(cors());
+
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:3001",
+  "http://172.16.31.171:3001",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
+
+
+// const allowedOrigins = [
+//   "http://localhost:3000",
+//   "http://localhost:3001",
+//   process.env.FRONTEND_URL,
+// ].filter(Boolean);
 
 app.use(
   cors({
